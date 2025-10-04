@@ -1,0 +1,94 @@
+<%- include ('./partials/header.ejs') %>
+<div class="container my-5">
+  <div class="row g-4">
+    
+    <!-- Add Student Form -->
+    <div class="col-lg-5">
+      <div class="card shadow-lg border-0 rounded-4">
+        <div class="card-header bg-success text-white text-center rounded-top-4 py-3">
+          <h3 class="mb-0 fw-bold">
+            <i class="fa-solid fa-user-plus me-2"></i> Add New Student
+          </h3>
+        </div>
+        <div class="card-body p-4">
+          <form method="post">
+            
+            <!-- Name -->
+            <div class="form-floating mb-4">
+              <input type="text" id="name" name="name" class="form-control rounded-3" placeholder="Enter your name" required>
+              <label for="name" class="fw-semibold">Name</label>
+            </div>
+
+            <!-- Age -->
+            <div class="form-floating mb-4">
+              <input type="number" id="age" name="age" class="form-control rounded-3" placeholder="Enter your age" required>
+              <label for="age" class="fw-semibold">Age</label>
+            </div>
+
+            <!-- Fees -->
+            <div class="form-floating mb-4">
+              <input type="number" step="0.01" id="fees" name="fees" class="form-control rounded-3" placeholder="Enter fees amount" required>
+              <label for="fees" class="fw-semibold">Fees</label>
+            </div>
+
+            <!-- Submit -->
+            <div class="d-grid">
+              <button type="submit" class="btn btn-success btn-lg fw-semibold shadow-sm">
+                <i class="fa-solid fa-check me-2"></i> Submit
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- List Students -->
+    <div class="col-lg-7">
+      <div class="card shadow-lg border-0 rounded-4">
+        <div class="card-header bg-danger text-white text-center rounded-top-4 py-3">
+          <h3 class="mb-0 fw-bold">
+            <i class="fa-solid fa-list me-2"></i> List Of Students
+          </h3>
+        </div>
+        <div class="card-body p-4">
+          <table class="table table-hover align-middle text-center">
+            <thead class="table-dark">
+              <tr>
+                <th scope="col">No</th>
+                <th scope="col">Name</th>
+                <th scope="col">Age</th>
+                <th scope="col">Fees</th>
+                <th scope="col">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% var i=1 %>
+              <% data.forEach((item)=> { %>
+                <tr>
+                  <td><%= i++ %></td>
+                  <td class="fw-semibold"><%= item.name %></td>
+                  <td><%= item.age %></td>
+                  <td>₹ <%= item.fees %></td>
+                  <td>
+                    <form action="/student/edit/<%= item._id %>" class="d-inline" method="get">
+                      <button type="submit" class="btn btn-sm btn-outline-info me-1">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                      </button>
+                    </form>
+                    <form action="/student/delete/<%= item._id %>" class="d-inline" method="post">
+                      <button type="submit" class="btn btn-sm btn-outline-danger">
+                        <i class="fa-solid fa-trash"></i>
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<%- include ('./partials/footer.ejs') %>
