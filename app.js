@@ -16,6 +16,7 @@ app.use(express.static(path.join(process.cwd(), "public")));
 app.set("views", path.join(process.cwd(), "views"));
 app.set("view engine", "ejs");
 
+
 // Database connect
 connectDB();
 
