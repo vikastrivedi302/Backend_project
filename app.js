@@ -1,23 +1,36 @@
 import express from "express";
+import dotenv from "dotenv";
 import connectDB from "./db/connectdb.js";
-const app = express();
-import {join} from 'path'
-import web from './routes/web.js'
-const port = process.env.PORT || "3000";
-const DATABASE_URL = process.env.DATABASE_URL || "mongodb://localhost:27017";
+import web from "./routes/web.js";
+import path from "path";
 
-connectDB(DATABASE_URL);
+// Load environment variables
+dotenv.config();
 
-app.use(express.urlencoded({extended:false}))
+const app = express(); // ⚡ yahan pehle likho
+const port = process.env.PORT || 3000;
 
-app.set('view engine', 'ejs'); 
+// Serve static files (Bootstrap, CSS, JS)
+app.use(express.static(path.join(process.cwd(), "public")));
 
-// static files 
-app.use('/student',express.static(join(process.cwd(),"public")))
-app.use('/student/edit',express.static(join(process.cwd(),"public")))
+// Middleware
+app.use(express.urlencoded({ extended: true }));
 
-app.use('/student',web)
+// Set view engine
+app.set("view engine", "ejs");
 
+// Database connection
+connectDB();
+
+// Routes
+app.use("/student", web);
+
+// Home redirect
+app.get("/", (req, res) => {
+  res.redirect("/student");
+});
+
+// Start server
 app.listen(port, () => {
-  console.log(`Server listing at http://localhost:${port}`);
+  console.log(`🚀 Server running at http://localhost:${port}`);
 });
