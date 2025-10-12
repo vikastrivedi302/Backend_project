@@ -1,94 +1,141 @@
-<%- include ('./partials/header.ejs') %>
-<div class="container my-5">
-  <div class="row g-4">
-    
-    <!-- Add Student Form -->
-    <div class="col-lg-5">
-      <div class="card shadow-lg border-0 rounded-4">
-        <div class="card-header bg-success text-white text-center rounded-top-4 py-3">
-          <h3 class="mb-0 fw-bold">
-            <i class="fa-solid fa-user-plus me-2"></i> Add New Student
-          </h3>
-        </div>
-        <div class="card-body p-4">
-          <form method="post">
-            
-            <!-- Name -->
-            <div class="form-floating mb-4">
-              <input type="text" id="name" name="name" class="form-control rounded-3" placeholder="Enter your name" required>
-              <label for="name" class="fw-semibold">Name</label>
-            </div>
+<%- include('./partials/header.ejs') %>
 
-            <!-- Age -->
-            <div class="form-floating mb-4">
-              <input type="number" id="age" name="age" class="form-control rounded-3" placeholder="Enter your age" required>
-              <label for="age" class="fw-semibold">Age</label>
-            </div>
+<style>
+  /* Background with gradient + soft pattern overlay */
+  body {
+    background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+    background-attachment: fixed;
+    font-family: 'Poppins', sans-serif;
+  }
 
-            <!-- Fees -->
-            <div class="form-floating mb-4">
-              <input type="number" step="0.01" id="fees" name="fees" class="form-control rounded-3" placeholder="Enter fees amount" required>
-              <label for="fees" class="fw-semibold">Fees</label>
-            </div>
+  /* Optional subtle overlay pattern (dots or transparency) */
+  .overlay {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(4px);
+    min-height: 100vh;
+    padding: 40px 0;
+  }
 
-            <!-- Submit -->
-            <div class="d-grid">
-              <button type="submit" class="btn btn-success btn-lg fw-semibold shadow-sm">
-                <i class="fa-solid fa-check me-2"></i> Submit
-              </button>
-            </div>
-          </form>
+  .card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
+  }
+
+  .table td, .table th {
+    vertical-align: middle;
+  }
+</style>
+
+<div class="overlay">
+  <div class="container my-5">
+    <div class="row g-4">
+
+      <!-- Add Student Form -->
+      <div class="col-lg-5">
+        <div class="card shadow-lg border-0 rounded-4">
+          <div class="card-header bg-success text-white text-center rounded-top-4 py-3">
+            <h3 class="mb-0 fw-bold">
+              <i class="fa-solid fa-user-plus me-2"></i> Add New Student
+            </h3>
+          </div>
+          <div class="card-body p-4 bg-light">
+            <form action="/student" method="post" class="p-3">
+              <!-- Name -->
+              <div class="mb-3">
+                <label for="name" class="form-label fw-bold">Full Name</label>
+                <input type="text" id="name" name="name" class="form-control" placeholder="Enter full name" required />
+              </div>
+
+              <!-- Age -->
+              <div class="mb-3">
+                <label for="age" class="form-label fw-bold">Age (18 - 60)</label>
+                <input type="number" id="age" name="age" class="form-control" placeholder="Enter age" min="18" max="60"
+                  required />
+                <div class="form-text text-muted">
+                  * Age must be between 18 and 60 years
+                </div>
+              </div>
+
+              <!-- Fees -->
+              <div class="mb-3">
+                <label for="fees" class="form-label fw-bold">Fees (Min ₹1000.50)</label>
+                <input type="number" id="fees" name="fees" class="form-control" placeholder="Enter fees" step="0.01"
+                  min="1000.5" required />
+                <div class="form-text text-muted">
+                  * Fees should be at least ₹1000.50
+                </div>
+              </div>
+
+              <!-- Submit -->
+              <div class="text-center mt-4">
+                <button type="submit" class="btn btn-success px-4 shadow-sm">
+                  <i class="fa-solid fa-paper-plane me-2"></i> Submit
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       </div>
-    </div>
 
-    <!-- List Students -->
-    <div class="col-lg-7">
-      <div class="card shadow-lg border-0 rounded-4">
-        <div class="card-header bg-danger text-white text-center rounded-top-4 py-3">
-          <h3 class="mb-0 fw-bold">
-            <i class="fa-solid fa-list me-2"></i> List Of Students
-          </h3>
-        </div>
-        <div class="card-body p-4">
-          <table class="table table-hover align-middle text-center">
-            <thead class="table-dark">
-              <tr>
-                <th scope="col">No</th>
-                <th scope="col">Name</th>
-                <th scope="col">Age</th>
-                <th scope="col">Fees</th>
-                <th scope="col">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              <% var i=1 %>
-              <% data.forEach((item)=> { %>
+      <!-- List Students -->
+      <div class="col-lg-7">
+        <div class="card shadow-lg border-0 rounded-4">
+          <div class="card-header bg-danger text-white text-center rounded-top-4 py-3">
+            <h3 class="mb-0 fw-bold">
+              <i class="fa-solid fa-list me-2"></i> List Of Students
+            </h3>
+          </div>
+          <div class="card-body p-4 bg-light">
+            <% if (data.length > 0) { %>
+            <table class="table table-hover align-middle text-center">
+              <thead class="table-dark">
                 <tr>
-                  <td><%= i++ %></td>
-                  <td class="fw-semibold"><%= item.name %></td>
-                  <td><%= item.age %></td>
-                  <td>₹ <%= item.fees %></td>
-                  <td>
-                    <form action="/student/edit/<%= item._id %>" class="d-inline" method="get">
-                      <button type="submit" class="btn btn-sm btn-outline-info me-1">
-                        <i class="fa-solid fa-pen-to-square"></i>
-                      </button>
-                    </form>
-                    <form action="/student/delete/<%= item._id %>" class="d-inline" method="post">
-                      <button type="submit" class="btn btn-sm btn-outline-danger">
-                        <i class="fa-solid fa-trash"></i>
-                      </button>
-                    </form>
-                  </td>
+                  <th scope="col">No</th>
+                  <th scope="col">Name</th>
+                  <th scope="col">Age</th>
+                  <th scope="col">Fees</th>
+                  <th scope="col">Action</th>
                 </tr>
-              <% }) %>
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                <% var i=1 %>
+                  <% data.forEach((item)=> { %>
+                    <tr>
+                      <td><%= i++ %></td>
+                      <td class="fw-semibold"><%= item.name %></td>
+                      <td><%= item.age %></td>
+                      <td>₹ <%= item.fees %></td>
+                      <td>
+                        <form action="/student/edit/<%= item._id %>" class="d-inline" method="get">
+                          <button type="submit" class="btn btn-sm btn-outline-info me-1">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                          </button>
+                        </form>
+                        <form action="/student/delete/<%= item._id %>" class="d-inline" method="post">
+                          <button type="submit" class="btn btn-sm btn-outline-danger">
+                            <i class="fa-solid fa-trash"></i>
+                          </button>
+                        </form>
+                      </td>
+                    </tr>
+                    <% }) %>
+              </tbody>
+            </table>
+            <% } else { %>
+              <div class="alert alert-info text-center fw-semibold mb-0">
+                No students found. Add new students to see them listed here.
+              </div>
+            <% } %>
+          </div>
         </div>
       </div>
-    </div>
 
+    </div>
   </div>
 </div>
-<%- include ('./partials/footer.ejs') %>
+
+<%- include('./partials/footer.ejs') %>
