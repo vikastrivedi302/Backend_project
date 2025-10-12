@@ -4,22 +4,19 @@ import connectDB from "./db/connectdb.js";
 import web from "./routes/web.js";
 import path from "path";
 
-// Load environment variables
 dotenv.config();
-
-const app = express(); // ⚡ yahan pehle likho
+const app = express();
 const port = process.env.PORT || 3000;
-
-// Serve static files (Bootstrap, CSS, JS)
-app.use(express.static(path.join(process.cwd(), "public")));
 
 // Middleware
 app.use(express.urlencoded({ extended: true }));
+app.use(express.static(path.join(process.cwd(), "public")));
 
-// Set view engine
+// ✅ View engine setup (important for Vercel)
+app.set("views", path.join(process.cwd(), "views"));
 app.set("view engine", "ejs");
 
-// Database connection
+// Database connect
 connectDB();
 
 // Routes
